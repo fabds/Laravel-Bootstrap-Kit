@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Laravel Kit</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">LK</span>
+          <div>
+            <strong>Laravel Bootstrap Kit</strong>
+            <span>Inizializzatore Laravel</span>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#project" class="active">Progetto</a>
+          <a href="#presets">Presets</a>
+          <a href="#packages">Pacchetti</a>
+          <a href="#plan">Piano</a>
+        </nav>
+        <div class="sidebar-summary" id="sidebarSummary">
+          <h4>Riepilogo</h4>
+          <ul>
+            <li><span>Pacchetti</span><strong id="summaryPackages">0</strong></li>
+            <li><span>Step</span><strong id="summarySteps">0</strong></li>
+            <li><span>Avvisi</span><strong id="summaryWarnings">0</strong></li>
+          </ul>
+        </div>
+        <div class="sidebar-footer">
+          <button id="resetDefaults" class="button ghost" type="button" title="Ripristina la configurazione iniziale">Ripristina configurazione</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1>Nuovo progetto Laravel</h1>
+            <p class="subtitle">Componi lo stack, controlla il piano in tempo reale, poi esegui i comandi quando sei pronto.</p>
+          </div>
+          <div class="topbar-actions">
+            <button id="refreshPlan" class="button" type="button" title="Rigenera il piano in base alle scelte attuali">Genera piano</button>
+            <button id="runPlan" class="button primary" type="button" title="Esegue tutti gli step in locale">Esegui in locale</button>
+          </div>
+        </header>
+
+        <section id="project" class="section">
+          <div class="section-head">
+            <h2>Progetto</h2>
+            <span class="hint">I campi essenziali per creare il progetto Laravel.</span>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>Nome del progetto</span>
+              <input id="projectName" type="text" value="my-laravel-app" autocomplete="off" placeholder="es. acme-api">
+            </label>
+            <label>
+              <span>Cartella di destinazione</span>
+              <input id="targetDirectory" type="text" value="." autocomplete="off" placeholder="es. ./apps">
+            </label>
+            <label>
+              <span>Versione Laravel</span>
+              <select id="laravelVersion"></select>
+            </label>
+            <label>
+              <span>Modalità di creazione</span>
+              <select id="projectCreator" title="auto sceglie automaticamente: installer Laravel se disponibile, altrimenti Composer; con Docker passa al runtime Docker"></select>
+            </label>
+            <label>
+              <span>Database</span>
+              <select id="database"></select>
+            </label>
+            <label>
+              <span>Starter kit</span>
+              <select id="starterKit"></select>
+            </label>
+            <label>
+              <span>Framework di test</span>
+              <select id="testFramework"></select>
+            </label>
+            <label class="docker-only">
+              <span>Modalità Docker</span>
+              <select id="dockerMode"></select>
+            </label>
+            <label class="docker-only">
+              <span>Porta HTTP Docker</span>
+              <input id="dockerPort" type="number" value="8080" min="1" max="65535">
+            </label>
+          </div>
+          <div class="checks">
+            <label title="Inizializza un repository Git nel progetto"><input id="initializeGit" type="checkbox" checked> Repository Git</label>
+            <label title="Esegue npm install per le dipendenze frontend"><input id="installNpm" type="checkbox"> npm install</label>
+            <label title="Esegue php artisan migrate a fine piano"><input id="migrate" type="checkbox"> Esegui migrazioni</label>
+            <label title="Aggiunge Dockerfile e docker-compose.yml al progetto"><input id="generateDocker" type="checkbox"> Dockerfile e Compose</label>
+          </div>
+        </section>
+
+        <section id="presets" class="section">
+          <div class="section-head">
+            <h2>Presets</h2>
+            <div class="actions">
+              <span class="hint">Ogni preset attiva automaticamente un gruppo di pacchetti.</span>
+              <button id="clearPresets" class="button ghost" type="button">Deseleziona tutti</button>
+            </div>
+          </div>
+          <div id="presetList" class="option-grid"></div>
+        </section>
+
+        <section id="packages" class="section">
+          <div class="section-head">
+            <h2>Pacchetti</h2>
+            <div class="actions">
+              <input id="packageSearch" class="search" type="search" placeholder="Cerca pacchetti...">
+              <button id="selectAllPackages" class="button ghost" type="button" title="Aggiunge tutti i pacchetti visibili">Seleziona tutti</button>
+              <button id="clearPackages" class="button ghost" type="button" title="Rimuove i pacchetti aggiunti manualmente">Pulisci manuali</button>
+            </div>
+          </div>
+          <p class="hint">I pacchetti gestiti da un preset sono evidenziati e non possono essere deselezionati singolarmente.</p>
+          <div id="packageGroups" class="package-groups"></div>
+          <div id="packagesEmpty" class="empty-state" hidden>Nessun pacchetto trovato per questa ricerca.</div>
+        </section>
+
+        <section id="plan" class="section">
+          <div class="section-head">
+            <h2>Piano di esecuzione</h2>
+            <div class="actions">
+              <button id="copyPlan" class="button ghost" type="button" title="Copia tutti i comandi negli appunti">Copia comandi</button>
+              <button id="resumePlan" class="button" type="button" hidden>Riprendi</button>
+            </div>
+          </div>
+          <div id="planMeta" class="plan-meta">
+            <span class="meta-chip"><span class="dot"></span><span id="metaPackages">0 pacchetti</span></span>
+            <span class="meta-chip"><span class="dot dot-cyan"></span><span id="metaSteps">0 step</span></span>
+            <span class="meta-chip" id="metaWarningsChip" hidden><span class="dot dot-warn"></span><span id="metaWarnings">0 avvisi</span></span>
+          </div>
+          <div id="warnings" class="warnings"></div>
+          <div id="planGroups" class="plan-groups"></div>
+          <div id="runProgress" class="run-progress" hidden>
+            <div class="progress-head">
+              <span id="progressLabel">Pronto</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressBar" class="progress-bar"></div>
+            </div>
+          </div>
+          <pre id="log" class="log" aria-live="polite"></pre>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
